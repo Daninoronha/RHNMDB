@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Priorização — RH na Mesa do Bar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rh-blue: #1a3a6e;
+    --rh-blue-mid: #2450a0;
+    --rh-blue-light: #e8eef8;
+    --rh-orange: #e8930a;
+    --rh-orange-light: #fef3dc;
+    --rh-red: #d94535;
+    --rh-red-light: #fdecea;
+    --rh-green: #2a7a4b;
+    --rh-green-light: #e6f4ec;
+    --rh-gray: #f5f5f3;
+    --rh-gray-mid: #e0dfd9;
+    --rh-text: #1a1a1a;
+    --rh-text-soft: #5a5a5a;
+    --rh-text-muted: #999;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f7f6f2;
+    color: var(--rh-text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--rh-blue);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-brand { display: flex; flex-direction: column; gap: 4px; }
+  .header-logo { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--rh-orange); letter-spacing: 0.12em; text-transform: uppercase; }
+  .header-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; margin-top: 2px; }
+  .header-steps { display: flex; gap: 8px; align-items: center; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; transition: all 0.3s; }
+  .step-dot.active { background: var(--rh-orange); color: #fff; }
+  .step-dot.done { background: rgba(255,255,255,0.3); color: rgba(255,255,255,0.8); }
+  .step-dot.inactive { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); }
+  .step-line { width: 24px; height: 1px; background: rgba(255,255,255,0.2); }
+
+  /* MAIN */
+  .main { max-width: 860px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  /* SECTION CARD */
+  .section-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--rh-gray-mid); margin-bottom: 16px; overflow: hidden; }
+  .section-title-bar { padding: 18px 24px; border-bottom: 1px solid var(--rh-gray-mid); display: flex; align-items: center; gap: 12px; }
+  .section-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .section-icon.hard { background: var(--rh-blue-light); }
+  .section-icon.soft { background: var(--rh-orange-light); }
+  .section-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--rh-text); }
+  .section-badge { font-size: 11px; padding: 2px 9px; border-radius: 20px; font-weight: 500; margin-left: auto; }
+  .section-badge.hard { background: var(--rh-blue-light); color: var(--rh-blue); }
+  .section-badge.soft { background: var(--rh-orange-light); color: #8a5700; }
+
+  /* COMPETENCY ROW */
+  .comp-row { padding: 16px 24px; border-bottom: 1px solid var(--rh-gray); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-name { font-size: 14px; font-weight: 500; color: var(--rh-text); }
+  .comp-desc { font-size: 12px; color: var(--rh-text-muted); margin-top: 2px; }
+
+  /* SCALE BUTTONS */
+  .scale-group { display: flex; gap: 6px; }
+  .scale-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--rh-gray-mid);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--rh-text-soft);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .scale-btn:hover { border-color: var(--rh-blue); color: var(--rh-blue); }
+  .scale-btn.selected-1 { background: #fdecea; border-color: var(--rh-red); color: var(--rh-red); }
+  .scale-btn.selected-2 { background: var(--rh-orange-light); border-color: var(--rh-orange); color: #8a5700; }
+  .scale-btn.selected-3 { background: var(--rh-green-light); border-color: var(--rh-green); color: var(--rh-green); }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: var(--rh-gray); border-bottom: 1px solid var(--rh-gray-mid); }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--rh-text-soft); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* PROGRESS */
+  .progress-bar-wrap { background: var(--rh-gray-mid); border-radius: 4px; height: 4px; margin: 20px 0 28px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--rh-orange); border-radius: 4px; transition: width 0.4s ease; }
+  .progress-label { font-size: 12px; color: var(--rh-text-muted); margin-bottom: 6px; }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 13px 28px; border-radius: var(--radius-sm);
+    background: var(--rh-blue); color: #fff;
+    border: none; font-size: 14px; font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--rh-blue-mid); }
+  .btn-secondary {
+    padding: 13px 28px; border-radius: var(--radius-sm);
+    background: #fff; color: var(--rh-text);
+    border: 1.5px solid var(--rh-gray-mid);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--rh-text-soft); }
+
+  /* INTRO PANEL */
+  .intro-panel { background: var(--rh-blue-light); border-radius: var(--radius); border: 1px solid #c5d3ea; padding: 20px 24px; margin-bottom: 28px; }
+  .intro-panel h2 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; color: var(--rh-blue); margin-bottom: 8px; }
+  .intro-panel p { font-size: 13px; color: var(--rh-text-soft); line-height: 1.6; }
+  .scale-explain { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
+  .scale-ex { padding: 10px 12px; border-radius: var(--radius-sm); text-align: center; }
+  .scale-ex.s1 { background: var(--rh-red-light); }
+  .scale-ex.s2 { background: var(--rh-orange-light); }
+  .scale-ex.s3 { background: var(--rh-green-light); }
+  .scale-ex-num { font-size: 18px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .s1 .scale-ex-num { color: var(--rh-red); }
+  .s2 .scale-ex-num { color: var(--rh-orange); }
+  .s3 .scale-ex-num { color: var(--rh-green); }
+  .scale-ex-label { font-size: 12px; font-weight: 600; margin: 2px 0; }
+  .s1 .scale-ex-label { color: var(--rh-red); }
+  .s2 .scale-ex-label { color: #8a5700; }
+  .s3 .scale-ex-label { color: var(--rh-green); }
+  .scale-ex-desc { font-size: 11px; color: var(--rh-text-muted); line-height: 1.4; }
+
+  /* RESULT SECTION */
+  #result-section { display: none; }
+  .result-header { text-align: center; padding: 32px 24px 20px; }
+  .result-header h2 { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: var(--rh-blue); }
+  .result-header p { font-size: 14px; color: var(--rh-text-soft); margin-top: 6px; }
+
+  /* MATRIX */
+  .matrix-wrap { position: relative; margin: 28px 0; }
+  .matrix-y-label { position: absolute; left: -8px; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 11px; font-weight: 600; color: var(--rh-text-muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-left: 28px; }
+  .matrix-x-label { text-align: right; font-size: 11px; font-weight: 600; color: var(--rh-text-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-left: 28px; margin-top: 8px; }
+  .quadrant {
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    min-height: 160px;
+    border: 1.5px solid;
+  }
+  .q-urgente { background: var(--rh-red-light); border-color: #f2b4ae; }
+  .q-alavancar { background: var(--rh-green-light); border-color: #9fd4b5; }
+  .q-monitorar { background: var(--rh-gray); border-color: var(--rh-gray-mid); }
+  .q-compartilhar { background: var(--rh-blue-light); border-color: #b8cce8; }
+  .q-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .q-urgente .q-title { color: var(--rh-red); }
+  .q-alavancar .q-title { color: var(--rh-green); }
+  .q-monitorar .q-title { color: var(--rh-text-soft); }
+  .q-compartilhar .q-title { color: var(--rh-blue); }
+  .q-sub { font-size: 10px; color: var(--rh-text-muted); margin-bottom: 12px; }
+  .q-items { display: flex; flex-direction: column; gap: 6px; }
+  .q-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.7); font-size: 12px; font-weight: 500; }
+  .q-item-type { font-size: 9px; padding: 1px 6px; border-radius: 10px; font-weight: 600; flex-shrink: 0; }
+  .q-item-type.hard { background: var(--rh-blue-light); color: var(--rh-blue); }
+  .q-item-type.soft { background: var(--rh-orange-light); color: #8a5700; }
+  .q-empty { font-size: 12px; color: var(--rh-text-muted); font-style: italic; }
+
+  /* HIGHLIGHT BOX */
+  .highlight-box { background: var(--rh-blue); border-radius: var(--radius); padding: 20px 24px; margin: 20px 0; color: #fff; }
+  .highlight-box h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+  .highlight-items { display: flex; flex-direction: column; gap: 8px; }
+  .highlight-item { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .hi-num { width: 24px; height: 24px; border-radius: 50%; background: var(--rh-orange); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Syne', sans-serif; }
+  .hi-name { font-size: 13px; font-weight: 500; }
+  .hi-type { font-size: 10px; opacity: 0.6; }
+
+  /* ACTION PROMPT */
+  .action-prompt { background: var(--rh-orange-light); border: 1px solid #f0d08a; border-radius: var(--radius); padding: 18px 22px; margin: 16px 0; }
+  .action-prompt h4 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #7a4a00; margin-bottom: 6px; }
+  .action-prompt p { font-size: 13px; color: #8a5700; line-height: 1.6; }
+  .action-input { width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid #e0c070; background: #fff; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--rh-text); resize: vertical; min-height: 70px; }
+  .action-input:focus { outline: none; border-color: var(--rh-orange); }
+
+  /* FOOTER BRAND */
+  .footer-brand { text-align: center; margin-top: 40px; padding: 24px; border-top: 1px solid var(--rh-gray-mid); }
+  .footer-brand span { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--rh-blue); letter-spacing: 0.06em; }
+  .footer-brand p { font-size: 12px; color: var(--rh-text-muted); margin-top: 4px; }
+
+  /* INCOMPLETE WARNING */
+  .warning-box { background: #fff3cd; border: 1px solid #f0d060; border-radius: var(--radius-sm); padding: 12px 16px; margin-top: 12px; font-size: 13px; color: #7a5000; display: none; }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px; }
+    .main { padding: 20px 16px 40px; }
+    .comp-row { grid-template-columns: 1fr; gap: 10px; }
+    .scale-group { flex-wrap: wrap; }
+    .matrix-grid { grid-template-columns: 1fr; }
+    .scale-explain { grid-template-columns: 1fr; }
+    .header-steps { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <span class="header-logo">RH na Mesa do Bar</span>
+    <div class="header-title">Matriz de Priorização</div>
+    <div class="header-sub">Suas prioridades. Suas escolhas. Seu desenvolvimento.</div>
+  </div>
+  <div class="header-steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line"></div>
+    <div class="step-dot inactive" id="dot2">2</div>
+    <div class="step-line"></div>
+    <div class="step-dot inactive" id="dot3">3</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- INTRO -->
+  <div class="intro-panel">
+    <h2>Como funciona?</h2>
+    <p>Para cada competência abaixo, selecione o nível que melhor representa onde você está <strong>hoje</strong>. Seja honesto — isso é um espelho, não uma prova. Ao final, sua Matriz de Priorização é gerada automaticamente.</p>
+    <div class="scale-explain">
+      <div class="scale-ex s1">
+        <div class="scale-ex-num">1</div>
+        <div class="scale-ex-label">Conheço o conceito</div>
+        <div class="scale-ex-desc">Sei o que é, já ouvi falar, mas ainda não pratico</div>
+      </div>
+      <div class="scale-ex s2">
+        <div class="scale-ex-num">2</div>
+        <div class="scale-ex-label">Conheço e pratico</div>
+        <div class="scale-ex-desc">Já uso no dia a dia, mas ainda em desenvolvimento</div>
+      </div>
+      <div class="scale-ex s3">
+        <div class="scale-ex-num">3</div>
+        <div class="scale-ex-label">Tenho desenvolvida</div>
+        <div class="scale-ex-desc">É um ponto forte meu, me sinto seguro aplicando</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM SECTION -->
+  <div id="form-section">
+    <p class="progress-label" id="progress-label">0 de 14 competências avaliadas</p>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+
+    <!-- HARD SKILLS -->
+    <div class="section-card">
+      <div class="section-title-bar">
+        <div class="section-icon hard">⚙️</div>
+        <div class="section-name">Hard Skills — Competências Técnicas</div>
+        <span class="section-badge hard">7 competências</span>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-red)"></div>Conheço o conceito</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-orange)"></div>Conheço e pratico</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-green)"></div>Tenho desenvolvida</div>
+      </div>
+      <div id="hard-rows"></div>
+    </div>
+
+    <!-- SOFT SKILLS -->
+    <div class="section-card">
+      <div class="section-title-bar">
+        <div class="section-icon soft">🧠</div>
+        <div class="section-name">Soft Skills — Competências Comportamentais</div>
+        <span class="section-badge soft">7 competências</span>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-red)"></div>Conheço o conceito</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-orange)"></div>Conheço e pratico</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rh-green)"></div>Tenho desenvolvida</div>
+      </div>
+      <div id="soft-rows"></div>
+    </div>
+
+    <div class="warning-box" id="warning-box">⚠️ Avalie todas as competências antes de gerar sua matriz. Faltam <span id="missing-count">0</span> resposta(s).</div>
+
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn-primary" onclick="generateMatrix()">Gerar minha matriz →</button>
+      <button class="btn-secondary" onclick="resetAll()">Recomeçar</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="result-header">
+      <h2>Sua Matriz de Priorização</h2>
+      <p>Com base nas suas respostas, aqui estão suas competências organizadas por impacto e prontidão.</p>
+    </div>
+
+    <div class="matrix-wrap">
+      <div class="matrix-y-label">↑ Nível de Impacto</div>
+      <div class="matrix-grid">
+        <div class="quadrant q-urgente">
+          <div class="q-title">Desenvolver Urgente</div>
+          <div class="q-sub">Alto impacto · Baixa prontidão</div>
+          <div class="q-items" id="q-urgente"></div>
+        </div>
+        <div class="quadrant q-alavancar">
+          <div class="q-title">Alavancar Agora</div>
+          <div class="q-sub">Alto impacto · Alta prontidão</div>
+          <div class="q-items" id="q-alavancar"></div>
+        </div>
+        <div class="quadrant q-monitorar">
+          <div class="q-title">Monitorar</div>
+          <div class="q-sub">Baixo impacto · Baixa prontidão</div>
+          <div class="q-items" id="q-monitorar"></div>
+        </div>
+        <div class="quadrant q-compartilhar">
+          <div class="q-title">Compartilhar</div>
+          <div class="q-sub">Baixo impacto · Alta prontidão</div>
+          <div class="q-items" id="q-compartilhar"></div>
+        </div>
+      </div>
+      <div class="matrix-x-label">Nível de Prontidão →</div>
+    </div>
+
+    <div class="highlight-box" id="highlight-box">
+      <h3>🎯 Suas top 3 prioridades para os próximos 90 dias</h3>
+      <div class="highlight-items" id="top3-items"></div>
+    </div>
+
+    <div class="action-prompt">
+      <h4>Uma ação. Esta semana.</h4>
+      <p>Com base na sua prioridade #1, qual é a <strong>menor ação possível</strong> que você pode fazer <strong>até sexta-feira</strong>?</p>
+      <textarea class="action-input" placeholder="Ex: Assistir um vídeo introdutório sobre People Analytics. Conversar com alguém do meu time sobre NR-1. Fazer um prompt para otimizar uma descrição de vaga..."></textarea>
+    </div>
+
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn-secondary" onclick="goBack()">← Rever respostas</button>
+      <button class="btn-primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+
+    <div class="footer-brand">
+      <span>RH NA MESA DO BAR</span>
+      <p>linktr.ee/rhnamesadobar</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const hardSkills = [
+  { id: 'h1', name: 'Literacia em IA', desc: 'Entender o que as ferramentas de IA fazem, avaliar outputs criticamente', impact: 4 },
+  { id: 'h2', name: 'People Analytics', desc: 'Leitura e interpretação de dados de pessoas; uso de dashboards', impact: 4 },
+  { id: 'h3', name: 'Prompt Engineering', desc: 'Fazer as perguntas certas para obter respostas úteis da IA', impact: 4 },
+  { id: 'h4', name: 'Gestão de HR Tech', desc: 'Avaliar, contratar e gerenciar soluções de tecnologia para RH', impact: 3 },
+  { id: 'h5', name: 'Governança de Dados', desc: 'LGPD aplicada a gestão de pessoas; uso ético de dados', impact: 3 },
+  { id: 'h6', name: 'Design de EX', desc: 'Pensar em jornadas do colaborador, não só em processos', impact: 3 },
+  { id: 'h7', name: 'Gestão de Riscos Psicossociais (NR-1)', desc: 'Mapear, documentar e monitorar riscos ao bem-estar mental — obrigatório maio/2026', impact: 5 },
+];
+
+const softSkills = [
+  { id: 's1', name: 'Pensamento Crítico', desc: 'Questionar dados e outputs da IA; analisar antes de aceitar', impact: 4 },
+  { id: 's2', name: 'Contexto Organizacional', desc: 'Cultura, política e história que nenhum algoritmo aprende', impact: 4 },
+  { id: 's3', name: 'Gestão de Paradoxos', desc: 'Sustentar tensões: velocidade vs. estabilidade, humano vs. tecnológico', impact: 3 },
+  { id: 's4', name: 'Liderança de Mudança', desc: 'Conduzir pessoas por transformações que geram medo e incerteza', impact: 5 },
+  { id: 's5', name: 'Inteligência Emocional & Relacionamento', desc: 'Presença, escuta real, empatia — especialmente em momentos difíceis', impact: 5 },
+  { id: 's6', name: 'Curiosidade', desc: 'Interesse genuíno por aprender e experimentar coisas novas', impact: 3 },
+  { id: 's7', name: 'Colaboração Cross-funcional', desc: 'Atuar na fronteira entre pessoas, negócio e tecnologia', impact: 4 },
+];
+
+const answers = {};
+let answered = 0;
+const total = hardSkills.length + softSkills.length;
+
+function buildRows(skills, containerId, type) {
+  const container = document.getElementById(containerId);
+  skills.forEach(skill => {
+    const row = document.createElement('div');
+    row.className = 'comp-row';
+    row.innerHTML = `
+      <div>
+        <div class="comp-name">${skill.name}</div>
+        <div class="comp-desc">${skill.desc}</div>
+      </div>
+      <div class="scale-group">
+        <button class="scale-btn" data-id="${skill.id}" data-val="1" onclick="selectScale('${skill.id}', 1, this)">Conheço o conceito</button>
+        <button class="scale-btn" data-id="${skill.id}" data-val="2" onclick="selectScale('${skill.id}', 2, this)">Conheço e pratico</button>
+        <button class="scale-btn" data-id="${skill.id}" data-val="3" onclick="selectScale('${skill.id}', 3, this)">Tenho desenvolvida</button>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function selectScale(id, val, btn) {
+  const wasAnswered = answers[id] !== undefined;
+  const group = btn.closest('.scale-group');
+  group.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+  btn.classList.add(`selected-${val}`);
+  answers[id] = val;
+  if (!wasAnswered) {
+    answered++;
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${answered} de ${total} competências avaliadas`;
+}
+
+function generateMatrix() {
+  if (answered < total) {
+    const missing = total - answered;
+    document.getElementById('missing-count').textContent = missing;
+    document.getElementById('warning-box').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('warning-box').offsetTop - 80, behavior: 'smooth' });
+    return;
+  }
+
+  document.getElementById('warning-box').style.display = 'none';
+  const allSkills = [
+    ...hardSkills.map(s => ({ ...s, type: 'hard' })),
+    ...softSkills.map(s => ({ ...s, type: 'soft' }))
+  ];
+
+  const quads = { urgente: [], alavancar: [], monitorar: [], compartilhar: [] };
+
+  allSkills.forEach(skill => {
+    const prontidao = answers[skill.id];
+    const impactoHigh = skill.impact >= 4;
+    const prontidaoHigh = prontidao === 3;
+
+    if (impactoHigh && !prontidaoHigh) quads.urgente.push({ ...skill, prontidao });
+    else if (impactoHigh && prontidaoHigh) quads.alavancar.push({ ...skill, prontidao });
+    else if (!impactoHigh && !prontidaoHigh) quads.monitorar.push({ ...skill, prontidao });
+    else quads.compartilhar.push({ ...skill, prontidao });
+  });
+
+  ['urgente','alavancar','monitorar','compartilhar'].forEach(q => {
+    const el = document.getElementById(`q-${q}`);
+    el.innerHTML = '';
+    if (quads[q].length === 0) {
+      el.innerHTML = '<div class="q-empty">Nenhuma competência neste quadrante</div>';
+    } else {
+      quads[q].sort((a,b) => a.prontidao - b.prontidao || b.impact - a.impact);
+      quads[q].forEach(s => {
+        el.innerHTML += `<div class="q-item"><span class="q-item-type ${s.type}">${s.type === 'hard' ? 'HARD' : 'SOFT'}</span>${s.name}</div>`;
+      });
+    }
+  });
+
+  // Top 3
+  const top3Candidates = quads.urgente.slice().sort((a,b) => b.impact - a.impact || a.prontidao - b.prontidao).slice(0, 3);
+  if (top3Candidates.length < 3) {
+    const extra = quads.monitorar.sort((a,b) => b.impact - a.impact);
+    top3Candidates.push(...extra.slice(0, 3 - top3Candidates.length));
+  }
+  const top3El = document.getElementById('top3-items');
+  top3El.innerHTML = '';
+  top3Candidates.forEach((s, i) => {
+    top3El.innerHTML += `
+      <div class="highlight-item">
+        <div class="hi-num">${i+1}</div>
+        <div>
+          <div class="hi-name">${s.name}</div>
+          <div class="hi-type">${s.type === 'hard' ? 'Hard Skill' : 'Soft Skill'} · Impacto ${s.impact === 5 ? 'muito alto' : 'alto'} · Prontidão ${s.prontidao === 1 ? 'baixa' : 'média'}</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+  document.getElementById('dot1').className = 'step-dot done';
+  document.getElementById('dot2').className = 'step-dot done';
+  document.getElementById('dot3').className = 'step-dot active';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('dot1').className = 'step-dot done';
+  document.getElementById('dot2').className = 'step-dot active';
+  document.getElementById('dot3').className = 'step-dot inactive';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetAll() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  answered = 0;
+  updateProgress();
+  document.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+  document.getElementById('warning-box').style.display = 'none';
+}
+
+buildRows(hardSkills, 'hard-rows', 'hard');
+buildRows(softSkills, 'soft-rows', 'soft');
+</script>
+</body>
+</html>
